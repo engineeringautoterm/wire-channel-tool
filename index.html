@@ -11,7 +11,7 @@
 <header class="bar">
   <div class="brand"><span class="logo" aria-hidden="true"></span><b>Wire channel tool</b></div>
   <div class="actions">
-    <label class="btn primary">Open part<input type="file" id="fPart" accept=".stl,.3mf" hidden></label>
+    <label class="btn primary">Open part<input type="file" id="fPart" accept=".step,.stp,.igs,.iges,.stl,.3mf" hidden></label>
     <button class="btn" id="bDemo" type="button">Demo part</button>
     <button class="btn" id="bSave" type="button">Save project</button>
     <label class="btn">Open project<input type="file" id="fProj" accept=".json" hidden></label>
@@ -121,7 +121,7 @@
     </div>
     <div class="hintbox" id="hint"></div>
     <div class="legend"><span><i class="ok"></i>Wall OK</span><span><i class="thin"></i>Under 2× min</span><span><i class="bad"></i>Too thin / breaks out</span></div>
-    <div class="drop" id="drop">Drop STL or 3MF</div>
+    <div class="drop" id="drop">Drop STEP, STL or 3MF</div>
     <div class="busy" id="busy" hidden><span id="busyTxt">Working…</span></div>
     <div class="toast" id="toast" role="status"></div>
   </main>

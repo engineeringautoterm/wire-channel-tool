@@ -2,7 +2,7 @@
 
 Browser tool that cuts smooth, print-ready wire channels through STL/3MF parts.
 
-- Open an STL or 3MF (or drop it on the view). Set print orientation first: "Pick bed face" (click the face that sits on the bed) or "Suggest flat face" (cycles through the biggest flat faces). Teardrop tips always point up (+Z).
+- Open a STEP (or IGES), STL or 3MF (or drop it on the view). Set print orientation first: "Pick bed face" (click the face that sits on the bed) or "Suggest flat face" (cycles through the biggest flat faces). Teardrop tips always point up (+Z).
 - **New channel** → click the entry point on the surface, then the exit point.
 - Click a route point to select it and drag the arrows. End points snap back to the surface.
 - **Add waypoint** splits the longest stretch. Delete/Backspace removes the selected waypoint. Ctrl+Z / Ctrl+Shift+Z undo/redo.

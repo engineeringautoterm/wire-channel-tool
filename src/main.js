@@ -99,7 +99,7 @@ function setHint() {
   const m = { entry: 'Click the surface where the wire goes in. Esc cancels.', exit: 'Now click where the wire comes out.', flat: 'Click the face that should sit on the print bed.' }[S.mode];
   h.className = 'hintbox' + (m ? ' go' : '');
   if (m) h.textContent = m;
-  else if (!S.part) h.textContent = 'Drop an STL or 3MF here, or load the demo part.';
+  else if (!S.part) h.textContent = 'Drop a STEP, STL or 3MF here, or load the demo part.';
   else if (!S.channels.length) h.textContent = 'Press “New channel”, then click entry and exit on the part.';
   else if ($('showCut').checked && S.cut) h.textContent = 'Showing the cut part. Untick “Show cut” to edit the route.';
   else h.textContent = S.sel >= 0 ? 'Drag the arrows to move the point. Ends snap back to the surface.' : 'Click a point on the route to move it.';
@@ -256,22 +256,51 @@ function fitView() {
 }
 
 // ---------- loading ----------
+let occtP = null;
+function loadOcct() {
+  if (!occtP) occtP = Promise.all([import('occt-import-js'), import('occt-import-js/dist/occt-import-js.wasm?url')])
+    .then(([m, w]) => (m.default || m)({ locateFile: () => w.default }))
+    .catch(e => { occtP = null; throw e; });
+  return occtP;
+}
+async function readCad(buf, ext) {
+  busy(true, 'Starting STEP reader…');
+  const occt = await loadOcct();
+  busy(true, 'Meshing CAD model…');
+  return later(() => {
+    const params = { linearUnit: 'millimeter', linearDeflectionType: 'bounding_box_ratio', linearDeflection: 0.0004, angularDeflection: 0.25 };
+    const res = ext === 'igs' || ext === 'iges' ? occt.ReadIgesFile(new Uint8Array(buf), params) : occt.ReadStepFile(new Uint8Array(buf), params);
+    if (!res || !res.success) throw new Error('The STEP reader could not read this file.');
+    const gs = res.meshes.filter(m => m.index && m.index.array.length).map(m => {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(m.attributes.position.array, 3));
+      g.setIndex(Array.from(m.index.array));
+      return ingest(g);
+    });
+    if (!gs.length) throw new Error('No solid bodies found in that file.');
+    return { raw: gs.length > 1 ? mergeGeometries(gs) : gs[0], bodies: gs.length };
+  });
+}
 async function loadFile(file) {
   busy(true, 'Loading ' + file.name + '…');
   try {
     const buf = await file.arrayBuffer();
+    const ext = file.name.split('.').pop().toLowerCase();
+    let cad = null;
+    if (['step', 'stp', 'igs', 'iges'].includes(ext)) cad = await readCad(buf, ext);
     await later(() => {
-      const ext = file.name.split('.').pop().toLowerCase();
       let raw;
-      if (ext === 'stl') raw = ingest(new STLLoader().parse(buf));
+      if (cad) raw = cad.raw;
+      else if (ext === 'stl') raw = ingest(new STLLoader().parse(buf));
       else if (ext === '3mf') {
         const grp = new ThreeMFLoader().parse(buf); grp.updateMatrixWorld(true);
         const gs = []; grp.traverse(o => { if (o.isMesh) gs.push(ingest(o.geometry.clone().applyMatrix4(o.matrixWorld))); });
         if (!gs.length) throw new Error('No meshes in that 3MF.');
         raw = gs.length > 1 ? mergeGeometries(gs) : gs[0];
-      } else throw new Error('Use an STL or 3MF file.');
+      } else throw new Error('Use a STEP, STL or 3MF file.');
       setPart(raw, file.name);
-      toast(`Loaded ${file.name}: ${(raw.getAttribute('position').count / 3).toLocaleString('en')} triangles.`);
+      const tris = (raw.getAttribute('position').count / 3).toLocaleString('en');
+      toast(cad ? `Loaded ${file.name}: ${cad.bodies} bod${cad.bodies > 1 ? 'ies' : 'y'}, meshed to ${tris} triangles.` : `Loaded ${file.name}: ${tris} triangles.`);
     });
   } catch (e) { toast('Could not load: ' + e.message, true); }
   busy(false);
