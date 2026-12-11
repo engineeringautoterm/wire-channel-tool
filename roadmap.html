@@ -100,15 +100,15 @@ h1{font:900 clamp(34px,5.4vw,54px)/1 Rubik,sans-serif;letter-spacing:-.02em;marg
 <script>
 {
 const P=[
- {n:'Scope',d:'Decide what the tool does and how it fits the workflow.',t:[['Idea agreed: draw path, set diameter, subtract tube',1],['Roadmap page',1],['Pick stack: three.js + manifold-3d',1],['Decide: standalone site',1],['GitHub repo and Netlify site',0]]},
+ {n:'Scope',d:'Decide what the tool does and how it fits the workflow.',t:[['Idea agreed: draw path, set diameter, subtract tube',1],['Roadmap page',1],['Pick stack: three.js + manifold-3d',1],['Decide: standalone site',1],['GitHub repo and Netlify site',1]]},
  {n:'Load and view',d:'Get any customer part on screen, right size, right way up.',t:[['STL and 3MF import, drag and drop',1],['Orbit viewer with section plane',1],['Unit check (mm vs inch) and size readout',1],['Basic mesh repair for scans',1],['Print orientation picker: pick bed face, suggest flat face, rotate',1],['Print bed and build direction shown in the view',1]]},
  {n:'Draw the route',d:'Pick entry and exit on the surface, shape the path inside.',t:[['Click entry and exit on the surface',1],['Add, drag and delete waypoints',1],['Smooth spline through the points',1],['Minimum bend radius check',1],['X-ray view of the part',1]]},
  {n:'Channel and cut',d:'Turn the path into a tube and subtract it.',t:[['Diameter presets plus custom size',1],['Round or teardrop profile',1],['Flared ends, optional connector pocket',1],['Boolean cut with manifold-3d',1],['Several channels per part',1]]},
  {n:'Print checks',d:'Make sure the cut part still prints and holds.',t:[['Wall thickness colours along the channel',1],['Warning when the channel breaks the surface',1],['Overhang warning for round channels',1],['Volume and weight (PA12+CF15)',1]]},
- {n:'Export and ship',d:'Files out, projects saved, site live.',t:[['Export cut part as STL and 3MF',1],['Export tube alone for Fusion',1],['Save and reopen a project',1],['Deploy and test on a big scan',0]]}
+ {n:'Export and ship',d:'Files out, projects saved, site live.',t:[['Export cut part as STL and 3MF',1],['Export tube alone for Fusion',1],['Save and reopen a project',1],['Deployed on Netlify',1],['Test on a real Einstar scan',0]]}
 ];
 const CHEER=['Spark is in the wire. Keep going.','Nice, that one’s connected.','Current flowing.','Another socket lit.','Looking clean, no shorts.','Strip, crimp, done.'];
-const KEY='wct-roadmap-v4';
+const KEY='wct-roadmap-v5';
 let st={};
 try{st=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){st={}}
 const isDone=(i,j)=>(i+'.'+j) in st?st[i+'.'+j]:!!P[i].t[j][1];
