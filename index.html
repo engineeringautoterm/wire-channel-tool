@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Wire channel tool</title>
+<meta name="description" content="Cut smooth, print-ready wire channels through STL and 3MF parts in the browser.">
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+<header class="bar">
+  <div class="brand"><span class="logo" aria-hidden="true"></span><b>Wire channel tool</b></div>
+  <div class="actions">
+    <label class="btn primary">Open part<input type="file" id="fPart" accept=".stl,.3mf" hidden></label>
+    <button class="btn" id="bDemo" type="button">Demo part</button>
+    <button class="btn" id="bSave" type="button">Save project</button>
+    <label class="btn">Open project<input type="file" id="fProj" accept=".json" hidden></label>
+  </div>
+</header>
+
+<div class="app">
+  <aside class="panel" id="panel">
+    <section>
+      <h2>Part</h2>
+      <div id="partInfo" class="muted">No part loaded.</div>
+      <div id="unitWarn" class="warn" hidden></div>
+      <div class="row">
+        <label class="lab" for="scaleIn">Scale ×</label>
+        <input id="scaleIn" type="number" value="25.4" step="any" min="0.0001" class="num">
+        <button class="btn sm" id="bScale" type="button">Apply</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Print orientation</h2>
+      <div class="orient">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="50" width="52" height="6" rx="2" fill="var(--acc)" opacity=".35"/><path d="M32 46V10" stroke="var(--ink)" stroke-width="3"/><path d="M24 18l8-10 8 10" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/><path d="M40 40a6 6 0 1 1-8.5-5.5L36 28l4.5 6.5A6 6 0 0 1 40 40z" fill="none" stroke="var(--acc)" stroke-width="2.5"/></svg>
+        <div id="orientInfo" class="muted">Load a part to set how it sits on the bed.</div>
+      </div>
+      <div class="row wrap">
+        <button class="btn sm primary" id="bFlat" type="button" title="Click the face that sits on the print bed">Pick bed face</button>
+        <button class="btn sm" id="bAuto" type="button" title="Cycle through the biggest flat faces">Suggest flat face</button>
+      </div>
+      <div class="row wrap">
+        <button class="btn sm" id="rX" type="button">Rotate X 90°</button>
+        <button class="btn sm" id="rY" type="button">Rotate Y 90°</button>
+        <button class="btn sm" id="rZ" type="button">Rotate Z 90°</button>
+      </div>
+      <p class="hint">Orange plate is the print bed. Teardrop tips always point up, away from it, so set this before you cut.</p>
+    </section>
+
+    <section>
+      <div class="sechead"><h2>Channels</h2><button class="btn sm primary" id="bNew" type="button">+ New channel</button></div>
+      <ul id="chList" class="chlist"></ul>
+    </section>
+
+    <section id="chSettings">
+      <h2 id="chTitle">Channel</h2>
+      <div class="field">
+        <span class="lab">Diameter</span>
+        <div class="chips" id="dChips"></div>
+        <div class="row"><input id="dIn" type="number" min="1" max="60" step="0.1" class="num"><span class="unit">mm</span></div>
+      </div>
+      <div class="field">
+        <span class="lab">Profile</span>
+        <div class="seg" role="radiogroup">
+          <button type="button" data-prof="tear" role="radio">Teardrop</button>
+          <button type="button" data-prof="round" role="radio">Round</button>
+        </div>
+        <p class="hint">Teardrop points up, so the roof prints without supports.</p>
+      </div>
+      <div class="grid2">
+        <label class="field"><span class="lab">End chamfer</span><span class="row"><input id="flIn" type="number" min="0" max="10" step="0.1" class="num"><span class="unit">mm</span></span></label>
+        <label class="field"><span class="lab">Min bend radius</span><span class="row"><input id="mbIn" type="number" min="0" max="200" step="0.5" class="num"><span class="unit">mm</span></span></label>
+      </div>
+      <div class="field">
+        <label class="check"><input type="checkbox" id="pkOn"> Connector pocket at both ends</label>
+        <div class="grid2" id="pkBox">
+          <label class="field"><span class="lab">Pocket Ø</span><span class="row"><input id="pkD" type="number" min="1" max="80" step="0.1" class="num"><span class="unit">mm</span></span></label>
+          <label class="field"><span class="lab">Depth</span><span class="row"><input id="pkH" type="number" min="0.5" max="80" step="0.5" class="num"><span class="unit">mm</span></span></label>
+        </div>
+      </div>
+      <div class="row wrap">
+        <button class="btn sm" id="bAddWp" type="button">Add waypoint</button>
+        <button class="btn sm" id="bDelWp" type="button">Delete point</button>
+        <button class="btn sm" id="bRepick" type="button">Re-pick ends</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Checks</h2>
+      <div class="grid2">
+        <label class="field"><span class="lab">Min wall</span><span class="row"><input id="mwIn" type="number" min="0.2" max="20" step="0.1" class="num"><span class="unit">mm</span></span></label>
+        <label class="field"><span class="lab">Density</span><span class="row"><input id="dnIn" type="number" min="0.1" max="10" step="0.01" class="num"><span class="unit">g/cm³</span></span></label>
+      </div>
+      <ul id="checks" class="checks"></ul>
+    </section>
+
+    <section>
+      <h2>Cut and export</h2>
+      <button class="btn primary wide" id="bCut" type="button">Cut channels</button>
+      <div id="cutInfo" class="muted"></div>
+      <div class="row wrap">
+        <button class="btn sm" id="eStl" type="button">Part STL</button>
+        <button class="btn sm" id="e3mf" type="button">Part 3MF</button>
+        <button class="btn sm" id="eTube" type="button">Tubes only STL</button>
+      </div>
+      <p class="hint">Tubes only: import into Fusion as a mesh body and combine with your own design.</p>
+    </section>
+  </aside>
+
+  <main class="view" id="view">
+    <div class="viewtools">
+      <label class="check"><input type="checkbox" id="xray" checked> X-ray</label>
+      <label class="check"><input type="checkbox" id="showCut"> Show cut</label>
+      <select id="secAx" aria-label="Section plane axis"><option value="">No section</option><option value="x">Section X</option><option value="y">Section Y</option><option value="z">Section Z</option></select>
+      <input id="secPos" type="range" min="0" max="1" step="0.001" value="0.5" aria-label="Section position">
+      <button class="btn sm" id="bUndo" type="button" title="Ctrl+Z">Undo</button>
+      <button class="btn sm" id="bRedo" type="button" title="Ctrl+Shift+Z">Redo</button>
+      <button class="btn sm" id="bFit" type="button">Fit</button>
+    </div>
+    <div class="hintbox" id="hint"></div>
+    <div class="legend"><span><i class="ok"></i>Wall OK</span><span><i class="thin"></i>Under 2× min</span><span><i class="bad"></i>Too thin / breaks out</span></div>
+    <div class="drop" id="drop">Drop STL or 3MF</div>
+    <div class="busy" id="busy" hidden><span id="busyTxt">Working…</span></div>
+    <div class="toast" id="toast" role="status"></div>
+  </main>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
